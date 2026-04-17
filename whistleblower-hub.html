@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShadowNet — Secure Whistleblower Network</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #080b0f;
+    --bg-deep: #0d1117;
+    --bg-panel: #111820;
+    --bg-surface: #161d27;
+    --bg-hover: #1c2635;
+    --bg-active: #1f2e42;
+    --accent-green: #00ff88;
+    --accent-cyan: #00d4ff;
+    --accent-red: #ff4455;
+    --accent-amber: #ffaa00;
+    --accent-purple: #9966ff;
+    --text-primary: #e8f0ff;
+    --text-secondary: #7a8fa6;
+    --text-dim: #3d5168;
+    --border: rgba(0,255,136,0.12);
+    --border-dim: rgba(255,255,255,0.05);
+    --glow-green: 0 0 20px rgba(0,255,136,0.3);
+    --glow-cyan: 0 0 20px rgba(0,212,255,0.3);
+    --owner-gold: #ffd700;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg-void);
+    color: var(--text-primary);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    height: 44px;
+    background: var(--bg-deep);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 16px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 100;
+  }
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-green);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .topbar-logo .logo-icon {
+    width: 22px; height: 22px;
+    border: 1.5px solid var(--accent-green);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    box-shadow: var(--glow-green);
+  }
+  .topbar-center {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .encryption-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent-green);
+    background: rgba(0,255,136,0.06);
+    border: 1px solid rgba(0,255,136,0.2);
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+  }
+  .enc-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .owner-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--owner-gold);
+    background: rgba(255,215,0,0.08);
+    border: 1px solid rgba(255,215,0,0.3);
+    padding: 3px 10px;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .owner-badge:hover { background: rgba(255,215,0,0.14); }
+
+  /* ─── MAIN LAYOUT ─── */
+  .main-layout {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ─── COMMUNITY RAIL ─── */
+  .community-rail {
+    width: 68px;
+    background: var(--bg-void);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+    gap: 6px;
+    overflow-y: auto;
+    border-right: 1px solid var(--border-dim);
+  }
+  .community-rail::-webkit-scrollbar { width: 0; }
+
+  .rail-separator {
+    width: 36px; height: 1px;
+    background: var(--border-dim);
+    margin: 4px 0;
+  }
+
+  .community-icon {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    transition: all 0.2s;
+    position: relative;
+    border: 1.5px solid transparent;
+    color: var(--text-secondary);
+    background: var(--bg-panel);
+    letter-spacing: 0.5px;
+    user-select: none;
+  }
+  .community-icon:hover {
+    border-radius: 14px;
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+  .community-icon.active {
+    border-radius: 14px;
+    border-color: var(--accent-green);
+    color: var(--accent-green);
+    background: rgba(0,255,136,0.08);
+    box-shadow: var(--glow-green);
+  }
+  .community-icon .badge {
+    position: absolute;
+    bottom: -3px; right: -3px;
+    background: var(--accent-red);
+    color: white;
+    font-size: 8px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--bg-void);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .community-icon .tooltip {
+    position: absolute;
+    left: 54px;
+    background: #0a0e14;
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 999;
+    font-family: 'Syne', sans-serif;
+  }
+  .community-icon:hover .tooltip { opacity: 1; }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    width: 230px;
+    background: var(--bg-deep);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border-dim);
+    flex-shrink: 0;
+  }
+  .sidebar-header {
+    padding: 14px 14px 10px;
+    border-bottom: 1px solid var(--border-dim);
+  }
+  .community-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .community-name .shield { color: var(--accent-green); font-size: 11px; }
+  .community-desc {
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+  .sidebar-channels {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 6px;
+  }
+  .sidebar-channels::-webkit-scrollbar { width: 3px; }
+  .sidebar-channels::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .channel-category {
+    font-size: 9px;
+    font-family: 'Space Mono', monospace;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 8px 4px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .channel-category::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-dim);
+    margin-left: 4px;
+  }
+
+  .channel-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-secondary);
+    transition: all 0.15s;
+    position: relative;
+  }
+  .channel-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .channel-item.active {
+    background: var(--bg-active);
+    color: var(--accent-green);
+  }
+  .channel-item .ch-icon {
+    font-size: 13px;
+    width: 16px;
+    text-align: center;
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+  .channel-item.active .ch-icon { opacity: 1; }
+  .channel-item .ch-badge {
+    margin-left: auto;
+    background: var(--accent-red);
+    color: white;
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .channel-item .ch-lock {
+    margin-left: auto;
+    font-size: 9px;
+    color: var(--text-dim);
+  }
+
+  .sidebar-user {
+    padding: 10px 12px;
+    background: rgba(0,0,0,0.3);
+    border-top: 1px solid var(--border-dim);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .user-avatar-sm {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a3a2a, #0d1f16);
+    border: 1.5px solid var(--accent-green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent-green);
+    flex-shrink: 0;
+  }
+  .user-info-sm { flex: 1; min-width: 0; }
+  .user-name-sm {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .user-anon-sm {
+    font-size: 9px;
+    color: var(--accent-green);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── CHAT AREA ─── */
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-panel);
+  }
+
+  .chat-header {
+    height: 48px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-dim);
+    display: flex; align-items: center;
+    padding: 0 16px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .chat-header-icon { color: var(--text-dim); font-size: 16px; }
+  .chat-header-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+  .chat-header-desc { font-size: 11px; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; }
+  .chat-header-sep { width: 1px; height: 20px; background: var(--border-dim); margin: 0 4px; }
+  .chat-header-actions {
+    margin-left: auto;
+    display: flex; gap: 8px;
+  }
+  .hdr-btn {
+    background: none;
+    border: 1px solid var(--border-dim);
+    color: var(--text-secondary);
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-size: 10px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+  }
+  .hdr-btn:hover { border-color: var(--accent-green); color: var(--accent-green); }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* System message */
+  .sys-msg {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    background: rgba(0,255,136,0.03);
+    border: 1px solid rgba(0,255,136,0.06);
+    border-radius: 3px;
+    margin: 8px 0;
+    letter-spacing: 0.5px;
+  }
+  .sys-msg .sys-icon { color: var(--accent-green); }
+
+  /* Message */
+  .msg-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 0;
+  }
+  .msg-group + .msg-group { border-top: 1px solid rgba(255,255,255,0.02); padding-top: 10px; margin-top: 4px; }
+
+  .msg-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 3px 8px;
+    border-radius: 4px;
+    transition: background 0.1s;
+  }
+  .msg-row:hover { background: rgba(255,255,255,0.02); }
+  .msg-row.continued { padding-left: 52px; }
+
+  .msg-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1.5px solid;
+    position: relative;
+  }
+  .msg-meta {
+    display: flex; align-items: baseline; gap: 8px;
+    margin-bottom: 3px;
+  }
+  .msg-author {
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .msg-author:hover { text-decoration: underline; }
+  .msg-time {
+    font-size: 9px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .msg-body { font-size: 13px; color: var(--text-primary); line-height: 1.5; }
+  .msg-body a { color: var(--accent-cyan); text-decoration: none; }
+  .msg-body a:hover { text-decoration: underline; }
+
+  .msg-tag {
+    display: inline-block;
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    margin-left: 4px;
+    vertical-align: middle;
+    letter-spacing: 0.5px;
+  }
+  .tag-source { background: rgba(0,212,255,0.12); color: var(--accent-cyan); border: 1px solid rgba(0,212,255,0.2); }
+  .tag-verified { background: rgba(0,255,136,0.1); color: var(--accent-green); border: 1px solid rgba(0,255,136,0.2); }
+  .tag-sensitive { background: rgba(255,68,85,0.1); color: var(--accent-red); border: 1px solid rgba(255,68,85,0.2); }
+  .tag-mod { background: rgba(153,102,255,0.12); color: var(--accent-purple); border: 1px solid rgba(153,102,255,0.2); }
+
+  .msg-attachment {
+    margin-top: 6px;
+    padding: 10px 12px;
+    background: var(--bg-surface);
+    border-left: 3px solid var(--accent-cyan);
+    border-radius: 0 4px 4px 0;
+    font-size: 12px;
+    max-width: 380px;
+  }
+  .attachment-title {
+    font-weight: 700;
+    color: var(--accent-cyan);
+    font-size: 12px;
+    margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .attachment-body { color: var(--text-secondary); font-size: 11px; line-height: 1.5; font-family: 'JetBrains Mono', monospace; }
+
+  .msg-reactions {
+    display: flex; gap: 4px;
+    margin-top: 5px;
+  }
+  .reaction {
+    display: flex; align-items: center; gap: 3px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-dim);
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .reaction:hover { border-color: var(--accent-green); background: rgba(0,255,136,0.05); }
+  .reaction.active { border-color: var(--accent-green); background: rgba(0,255,136,0.08); }
+  .reaction .r-count { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-secondary); }
+
+  /* Input area */
+  .chat-input-area {
+    padding: 12px 16px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border-dim);
+    flex-shrink: 0;
+  }
+  .input-wrapper {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-dim);
+    border-radius: 6px;
+    padding: 10px 14px;
+    transition: border-color 0.2s;
+  }
+  .input-wrapper:focus-within { border-color: rgba(0,255,136,0.3); }
+  .input-anon-indicator {
+    display: flex; align-items: center; gap: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent-green);
+    white-space: nowrap;
+    padding-right: 10px;
+    border-right: 1px solid var(--border-dim);
+  }
+  .chat-input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-family: 'Syne', sans-serif;
+    placeholder-color: var(--text-dim);
+  }
+  .chat-input::placeholder { color: var(--text-dim); }
+  .input-actions {
+    display: flex; gap: 6px;
+  }
+  .input-btn {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px;
+    transition: color 0.15s;
+  }
+  .input-btn:hover { color: var(--accent-green); }
+  .send-btn {
+    background: var(--accent-green);
+    border: none;
+    color: var(--bg-void);
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+  }
+  .send-btn:hover { background: #00ffaa; box-shadow: var(--glow-green); }
+  .input-meta {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 2px 0;
+    font-size: 9px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .input-meta .enc-label { color: var(--accent-green); }
+
+  /* ─── MEMBERS PANEL ─── */
+  .members-panel {
+    width: 210px;
+    background: var(--bg-deep);
+    border-left: 1px solid var(--border-dim);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .members-header {
+    padding: 12px 14px;
+    font-size: 9px;
+    font-family: 'Space Mono', monospace;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border-dim);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .members-count {
+    background: var(--bg-surface);
+    color: var(--accent-green);
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    border: 1px solid rgba(0,255,136,0.2);
+  }
+  .members-list { flex: 1; overflow-y: auto; padding: 8px; }
+  .members-list::-webkit-scrollbar { width: 3px; }
+  .members-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .member-category {
+    font-size: 9px;
+    font-family: 'Space Mono', monospace;
+    color: var(--text-dim);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 8px 6px 4px;
+  }
+
+  .member-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .member-item:hover { background: var(--bg-hover); }
+  .member-avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    border: 1.5px solid;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .member-avatar .status-dot {
+    position: absolute;
+    bottom: -1px; right: -1px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 2px solid var(--bg-deep);
+  }
+  .status-online { background: var(--accent-green); }
+  .status-away { background: var(--accent-amber); }
+  .status-busy { background: var(--accent-red); }
+  .status-offline { background: var(--text-dim); }
+
+  .member-info { flex: 1; min-width: 0; }
+  .member-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .member-role {
+    font-size: 9px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.3px;
+  }
+
+  /* ─── OWNER PANEL MODAL ─── */
+  .owner-panel {
+    position: fixed;
+    top: 44px; right: 0;
+    width: 280px;
+    background: var(--bg-deep);
+    border-left: 1px solid rgba(255,215,0,0.2);
+    border-bottom: 1px solid rgba(255,215,0,0.2);
+    z-index: 500;
+    display: none;
+    flex-direction: column;
+    box-shadow: -10px 10px 40px rgba(0,0,0,0.5);
+    border-radius: 0 0 0 8px;
+  }
+  .owner-panel.visible { display: flex; }
+  .owner-panel-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,215,0,0.15);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .owner-panel-title {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    color: var(--owner-gold);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .owner-close {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .owner-panel-body { padding: 10px; overflow-y: auto; max-height: 400px; }
+  .owner-user-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 8px;
+    border-radius: 4px;
+    border-bottom: 1px solid var(--border-dim);
+    transition: background 0.15s;
+  }
+  .owner-user-row:hover { background: var(--bg-hover); }
+  .owner-anon-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+  .owner-real-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--owner-gold);
+    font-family: 'JetBrains Mono', monospace;
+    text-align: right;
+  }
+  .owner-detail { font-size: 9px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .msg-group { animation: fadeIn 0.3s ease; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ─── BACKGROUND NOISE ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+    background-size: 200px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+  .main-layout, .topbar { position: relative; z-index: 1; }
+
+  /* ─── NOTIF TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--accent-green);
+    padding: 8px 18px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 9999;
+    letter-spacing: 0.5px;
+    box-shadow: var(--glow-green);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-icon">⬡</div>
+    ShadowNet
+  </div>
+  <div class="topbar-center">
+    <div class="encryption-badge">
+      <div class="enc-dot"></div>
+      E2E ENCRYPTED · ZERO IDENTITY LOGS · TOR COMPATIBLE
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="owner-badge" onclick="toggleOwnerPanel()">
+      👑 OWNER VIEW
+    </div>
+  </div>
+</div>
+
+<!-- OWNER PANEL (only owner sees real identities) -->
+<div class="owner-panel" id="ownerPanel">
+  <div class="owner-panel-header">
+    <span class="owner-panel-title">🔓 Identity Registry</span>
+    <button class="owner-close" onclick="toggleOwnerPanel()">✕</button>
+  </div>
+  <div class="owner-panel-body">
+    <div style="font-size:9px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;padding:4px 8px 10px;letter-spacing:0.5px;">
+      ⚠ OWNER EYES ONLY — Encrypted ID ↔ Real Identity
+    </div>
+    <div class="owner-user-row">
+      <div>
+        <div class="owner-anon-id">GHOST_7A2F</div>
+        <div class="owner-detail">Delhi NCR · joined 12d ago</div>
+      </div>
+      <div class="owner-real-name">Arjun Mehta</div>
+    </div>
+    <div class="owner-user-row">
+      <div>
+        <div class="owner-anon-id">CIPHER_3B9E</div>
+        <div class="owner-detail">Delhi NCR · joined 8d ago</div>
+      </div>
+      <div class="owner-real-name">Priya Sharma</div>
+    </div>
+    <div class="owner-user-row">
+      <div>
+        <div class="owner-anon-id">SPECTER_F12C</div>
+        <div class="owner-detail">Delhi NCR · joined 21d ago</div>
+      </div>
+      <div class="owner-real-name">Rahul Verma</div>
+    </div>
+    <div class="owner-user-row">
+      <div>
+        <div class="owner-anon-id">VEIL_44DA</div>
+        <div class="owner-detail">Delhi NCR · joined 3d ago</div>
+      </div>
+      <div class="owner-real-name">Anjali Singh</div>
+    </div>
+    <div class="owner-user-row">
+      <div>
+        <div class="owner-anon-id">WRAITH_8C01</div>
+        <div class="owner-detail">Paris · joined 15d ago</div>
+      </div>
+      <div class="owner-real-name">Marie Dupont</div>
+    </div>
+    <div class="owner-user-row">
+      <div>
+        <div class="owner-anon-id">PHANTOM_6E3A</div>
+        <div class="owner-detail">Ghaziabad · joined 6d ago</div>
+      </div>
+      <div class="owner-real-name">Sanjay Kumar</div>
+    </div>
+    <div class="owner-user-row">
+      <div>
+        <div class="owner-anon-id">SHADE_2D77</div>
+        <div class="owner-detail">Mumbai · joined 18d ago</div>
+      </div>
+      <div class="owner-real-name">Riya Patel</div>
+    </div>
+    <div class="owner-user-row">
+      <div>
+        <div class="owner-anon-id">UMBRA_A9F4</div>
+        <div class="owner-detail">London · joined 29d ago</div>
+      </div>
+      <div class="owner-real-name">James Holloway</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout">
+
+  <!-- COMMUNITY RAIL -->
+  <div class="community-rail">
+    <div class="community-icon active" onclick="switchCommunity('delhi', this)">
+      NCR
+      <span class="tooltip">Delhi NCR</span>
+      <span class="badge">4</span>
+    </div>
+    <div class="community-icon" onclick="switchCommunity('ghaziabad', this)">
+      GZB
+      <span class="tooltip">Ghaziabad</span>
+    </div>
+    <div class="community-icon" onclick="switchCommunity('mumbai', this)">
+      BOM
+      <span class="tooltip">Mumbai</span>
+      <span class="badge">2</span>
+    </div>
+    <div class="community-icon" onclick="switchCommunity('kolkata', this)">
+      CCU
+      <span class="tooltip">Kolkata</span>
+    </div>
+    <div class="community-icon" onclick="switchCommunity('bangalore', this)">
+      BLR
+      <span class="tooltip">Bengaluru</span>
+    </div>
+    <div class="rail-separator"></div>
+    <div class="community-icon" onclick="switchCommunity('paris', this)">
+      PAR
+      <span class="tooltip">Paris</span>
+    </div>
+    <div class="community-icon" onclick="switchCommunity('london', this)">
+      LON
+      <span class="tooltip">London</span>
+      <span class="badge">1</span>
+    </div>
+    <div class="community-icon" onclick="switchCommunity('berlin', this)">
+      BER
+      <span class="tooltip">Berlin</span>
+    </div>
+    <div class="community-icon" onclick="switchCommunity('nyc', this)">
+      NYC
+      <span class="tooltip">New York</span>
+    </div>
+    <div class="community-icon" onclick="switchCommunity('tokyo', this)">
+      TYO
+      <span class="tooltip">Tokyo</span>
+    </div>
+    <div class="rail-separator"></div>
+    <div class="community-icon" style="font-size:16px;border-style:dashed;border-color:var(--text-dim);" onclick="showToast('Community request feature coming soon')">
+      +
+      <span class="tooltip">Request New Region</span>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="community-name">
+        <span class="shield">🛡</span>
+        <span id="communityTitle">Delhi NCR</span>
+      </div>
+      <div class="community-desc" id="communityDesc">
+        # SECURE · 312 MEMBERS · E2E
+      </div>
+    </div>
+
+    <div class="sidebar-channels" id="channelList">
+      <div class="channel-category">Information</div>
+      <div class="channel-item active" onclick="switchChannel(this, 'general', '# general-leaks')">
+        <span class="ch-icon">#</span> general-leaks
+        <span class="ch-badge">4</span>
+      </div>
+      <div class="channel-item" onclick="switchChannel(this, 'evidence', '# evidence-vault')">
+        <span class="ch-icon">📁</span> evidence-vault
+      </div>
+      <div class="channel-item" onclick="switchChannel(this, 'verified', '# verified-reports')">
+        <span class="ch-icon">✓</span> verified-reports
+      </div>
+      <div class="channel-item" onclick="switchChannel(this, 'breaking', '⚡ breaking-news')">
+        <span class="ch-icon">⚡</span> breaking-news
+        <span class="ch-badge">1</span>
+      </div>
+      <div class="channel-category">Discussion</div>
+      <div class="channel-item" onclick="switchChannel(this, 'strategy', '🧠 strategy-room')">
+        <span class="ch-icon">🧠</span> strategy-room
+      </div>
+      <div class="channel-item" onclick="switchChannel(this, 'legal', '⚖ legal-advice')">
+        <span class="ch-icon">⚖</span> legal-advice
+      </div>
+      <div class="channel-item" onclick="switchChannel(this, 'support', '🤝 mutual-support')">
+        <span class="ch-icon">🤝</span> mutual-support
+      </div>
+      <div class="channel-category">Secure Drops</div>
+      <div class="channel-item" onclick="switchChannel(this, 'drop1', '🔒 secure-drop-alpha')">
+        <span class="ch-icon">🔒</span> secure-drop-alpha
+        <span class="ch-lock">⬡</span>
+      </div>
+      <div class="channel-item" onclick="switchChannel(this, 'drop2', '🔒 secure-drop-beta')">
+        <span class="ch-icon">🔒</span> secure-drop-beta
+        <span class="ch-lock">⬡</span>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar-sm">GH</div>
+      <div class="user-info-sm">
+        <div class="user-name-sm">GHOST_7A2F</div>
+        <div class="user-anon-sm">🔒 identity masked</div>
+      </div>
+      <span style="font-size:14px;color:var(--text-dim);cursor:pointer;" onclick="showToast('Settings panel coming soon')">⚙</span>
+    </div>
+  </div>
+
+  <!-- CHAT AREA -->
+  <div class="chat-area">
+    <div class="chat-header">
+      <span class="chat-header-icon">#</span>
+      <span class="chat-header-name" id="chatChannelName">general-leaks</span>
+      <div class="chat-header-sep"></div>
+      <span class="chat-header-desc">Anonymous reports & whistleblowing · Delhi NCR</span>
+      <div class="chat-header-actions">
+        <button class="hdr-btn" onclick="showToast('Search encrypted — use /search command')">🔍 Search</button>
+        <button class="hdr-btn" onclick="showToast('Pinned items: 3 reports')">📌 Pinned</button>
+        <button class="hdr-btn" onclick="showToast('VPN guard active')">🛡 Guard</button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <!-- SYSTEM MESSAGES -->
+      <div class="sys-msg">
+        <span class="sys-icon">⬡</span>
+        Channel created · All messages encrypted with AES-256 · Identities protected under Zero-Knowledge protocol
+      </div>
+
+      <!-- GROUP 1 -->
+      <div class="msg-group">
+        <div class="msg-row">
+          <div class="msg-avatar" style="background:linear-gradient(135deg,#0d2b1a,#0a1f12);border-color:#00ff88;color:#00ff88;">SP</div>
+          <div style="flex:1;min-width:0;">
+            <div class="msg-meta">
+              <span class="msg-author" style="color:#00ff88;">SPECTER_F12C</span>
+              <span class="msg-tag tag-verified">VERIFIED</span>
+              <span class="msg-time">Today at 9:14 AM</span>
+            </div>
+            <div class="msg-body">Just dropped a major lead in the evidence vault. The tender documents from the PWD office in Rohini — all flagged. Shell companies getting contracts worth ₹40 crore for work that was never done.</div>
+            <div class="msg-attachment">
+              <div class="attachment-title">📎 PWD_Rohini_Tender_Q3.pdf <span style="font-size:9px;color:var(--text-dim);">2.3 MB</span></div>
+              <div class="attachment-body">Procurement irregularities — 7 contractors with same billing address. No site inspection records on file. Report cross-referenced with RTI data.</div>
+            </div>
+            <div class="msg-reactions">
+              <div class="reaction active"><span>🔥</span><span class="r-count">14</span></div>
+              <div class="reaction"><span>📌</span><span class="r-count">8</span></div>
+              <div class="reaction"><span>👁</span><span class="r-count">21</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="msg-row continued">
+          <div style="flex:1;">
+            <div class="msg-body" style="color:var(--text-secondary);">The RTI application (File No. RTI/2024/0814) was stonewalled twice. Third attempt is pending. Anyone else have contacts in the CAG office?</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROUP 2 -->
+      <div class="msg-group">
+        <div class="msg-row">
+          <div class="msg-avatar" style="background:linear-gradient(135deg,#1a1a2e,#12122a);border-color:#9966ff;color:#9966ff;">CI</div>
+          <div style="flex:1;min-width:0;">
+            <div class="msg-meta">
+              <span class="msg-author" style="color:#9966ff;">CIPHER_3B9E</span>
+              <span class="msg-tag tag-mod">MODERATOR</span>
+              <span class="msg-time">Today at 9:31 AM</span>
+            </div>
+            <div class="msg-body">@SPECTER_F12C This is solid. I've cross-referenced three of those company CINs in the MCA database — two of them are marked inactive since 2021 but still receiving government payments. That's blatant.</div>
+            <div class="msg-reactions">
+              <div class="reaction"><span>💯</span><span class="r-count">9</span></div>
+              <div class="reaction active"><span>📌</span><span class="r-count">5</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROUP 3 -->
+      <div class="msg-group">
+        <div class="msg-row">
+          <div class="msg-avatar" style="background:linear-gradient(135deg,#2a1a0d,#1f1208);border-color:#ffaa00;color:#ffaa00;">GH</div>
+          <div style="flex:1;min-width:0;">
+            <div class="msg-meta">
+              <span class="msg-author" style="color:#ffaa00;">GHOST_7A2F</span>
+              <span class="msg-tag tag-source">SOURCE</span>
+              <span class="msg-time">Today at 10:02 AM</span>
+            </div>
+            <div class="msg-body">I work adjacent to the Noida Authority. There's been a systematic pattern in the last 3 cycles — the same 4 firms rotate between projects. The bid documents are essentially pre-written for them. I've been documenting this for 8 months.</div>
+            <div class="msg-attachment">
+              <div class="attachment-title" style="border-left:none;color:#ffaa00;">⚠ Internal Note</div>
+              <div class="attachment-body" style="color:var(--accent-red);">SENSITIVE: Source has indicated risk of identification. Do not share screenshot. Analyst verification in progress.</div>
+            </div>
+          </div>
+        </div>
+        <div class="msg-row continued">
+          <div style="flex:1;">
+            <div class="msg-body" style="color:var(--text-secondary);">Dropping encrypted archive via secure-drop-alpha. Password will be shared through a separate channel. Please only verified analysts access this.</div>
+            <div class="msg-reactions">
+              <div class="reaction active"><span>🛡</span><span class="r-count">17</span></div>
+              <div class="reaction"><span>🙏</span><span class="r-count">23</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROUP 4 -->
+      <div class="msg-group">
+        <div class="msg-row">
+          <div class="msg-avatar" style="background:linear-gradient(135deg,#1a0d2a,#120a1f);border-color:#00d4ff;color:#00d4ff;">VE</div>
+          <div style="flex:1;min-width:0;">
+            <div class="msg-meta">
+              <span class="msg-author" style="color:#00d4ff;">VEIL_44DA</span>
+              <span class="msg-time">Today at 10:18 AM</span>
+            </div>
+            <div class="msg-body">New here. I have documentation about groundwater contamination near an industrial zone in Faridabad. The CPCB report was filed but the findings were altered before publishing. I have both versions.</div>
+            <div class="msg-reactions">
+              <div class="reaction"><span>😮</span><span class="r-count">31</span></div>
+              <div class="reaction"><span>📌</span><span class="r-count">12</span></div>
+              <div class="reaction"><span>🔍</span><span class="r-count">7</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SYSTEM -->
+      <div class="sys-msg">
+        <span class="sys-icon">🔒</span>
+        CIPHER_3B9E pinned a message — "PWD Rohini Tender Investigation Thread"
+      </div>
+
+      <!-- GROUP 5 -->
+      <div class="msg-group">
+        <div class="msg-row">
+          <div class="msg-avatar" style="background:linear-gradient(135deg,#0d2b1a,#0a1f12);border-color:#00ff88;color:#00ff88;">SP</div>
+          <div style="flex:1;min-width:0;">
+            <div class="msg-meta">
+              <span class="msg-author" style="color:#00ff88;">SPECTER_F12C</span>
+              <span class="msg-tag tag-verified">VERIFIED</span>
+              <span class="msg-time">Today at 10:44 AM</span>
+            </div>
+            <div class="msg-body">@VEIL_44DA Welcome. Please use the secure-drop-alpha to submit docs. <span class="msg-tag tag-sensitive">SENSITIVE</span> Remember — strip metadata from PDFs before uploading. Use <code style="background:var(--bg-surface);padding:1px 5px;border-radius:2px;font-family:'JetBrains Mono',monospace;font-size:11px;">exiftool -all= filename.pdf</code> or use the built-in sanitizer in the vault.</div>
+            <div class="msg-reactions">
+              <div class="reaction"><span>👍</span><span class="r-count">6</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- INPUT AREA -->
+    <div class="chat-input-area">
+      <div class="input-wrapper">
+        <div class="input-anon-indicator">
+          🔒 GHOST_7A2F
+        </div>
+        <input type="text" class="chat-input" id="chatInput" placeholder="Send an encrypted message to #general-leaks..." onkeydown="handleInput(event)">
+        <div class="input-actions">
+          <button class="input-btn" title="Attach file" onclick="showToast('File upload: metadata stripped automatically')">📎</button>
+          <button class="input-btn" title="Encrypt note" onclick="showToast('PGP note mode activated')">🔐</button>
+        </div>
+        <button class="send-btn" onclick="sendMessage()">SEND</button>
+      </div>
+      <div class="input-meta">
+        <span class="enc-label">⬡ AES-256 ENCRYPTED</span>
+        ·
+        <span>Your real identity is hidden from all users</span>
+        ·
+        <span>Press Enter to send</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEMBERS PANEL -->
+  <div class="members-panel">
+    <div class="members-header">
+      Members
+      <span class="members-count">312</span>
+    </div>
+    <div class="members-list">
+
+      <div class="member-category">Moderators</div>
+
+      <div class="member-item">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#1a1a2e,#12122a);border-color:#9966ff;color:#9966ff;">
+          CI
+          <div class="status-dot status-online"></div>
+        </div>
+        <div class="member-info">
+          <div class="member-name" style="color:#9966ff;">CIPHER_3B9E</div>
+          <div class="member-role">💻 analyst</div>
+        </div>
+      </div>
+
+      <div class="member-item">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#1a0a0a,#2a0a0a);border-color:#ff4455;color:#ff4455;">
+          WR
+          <div class="status-dot status-online"></div>
+        </div>
+        <div class="member-info">
+          <div class="member-name" style="color:#ff4455;">WRAITH_8C01</div>
+          <div class="member-role">⚖ legal-mod</div>
+        </div>
+      </div>
+
+      <div class="member-category">Online — 28</div>
+
+      <div class="member-item">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#0d2b1a,#0a1f12);border-color:#00ff88;color:#00ff88;">
+          SP
+          <div class="status-dot status-online"></div>
+        </div>
+        <div class="member-info">
+          <div class="member-name">SPECTER_F12C</div>
+          <div class="member-role">🔍 investigator</div>
+        </div>
+      </div>
+
+      <div class="member-item">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#2a1a0d,#1f1208);border-color:#ffaa00;color:#ffaa00;">
+          GH
+          <div class="status-dot status-online"></div>
+        </div>
+        <div class="member-info">
+          <div class="member-name" style="color:#ffaa00;">GHOST_7A2F</div>
+          <div class="member-role">📡 source [YOU]</div>
+        </div>
+      </div>
+
+      <div class="member-item">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#1a0d2a,#120a1f);border-color:#00d4ff;color:#00d4ff;">
+          VE
+          <div class="status-dot status-online"></div>
+        </div>
+        <div class="member-info">
+          <div class="member-name">VEIL_44DA</div>
+          <div class="member-role">🆕 newcomer</div>
+        </div>
+      </div>
+
+      <div class="member-item">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#0a1a2a,#0a1520);border-color:#4488ff;color:#4488ff;">
+          PH
+          <div class="status-dot status-away"></div>
+        </div>
+        <div class="member-info">
+          <div class="member-name">PHANTOM_6E3A</div>
+          <div class="member-role">📰 journalist</div>
+        </div>
+      </div>
+
+      <div class="member-item">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#1a1a1a,#111111);border-color:#888888;color:#888888;">
+          SH
+          <div class="status-dot status-online"></div>
+        </div>
+        <div class="member-info">
+          <div class="member-name">SHADE_2D77</div>
+          <div class="member-role">🔒 encrypted</div>
+        </div>
+      </div>
+
+      <div class="member-item">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#2a1a1a,#1f1010);border-color:#ff6688;color:#ff6688;">
+          UM
+          <div class="status-dot status-busy"></div>
+        </div>
+        <div class="member-info">
+          <div class="member-name">UMBRA_A9F4</div>
+          <div class="member-role">📡 source</div>
+        </div>
+      </div>
+
+      <div class="member-item">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#0d1a2b,#0a1220);border-color:#44aaff;color:#44aaff;">
+          EC
+          <div class="status-dot status-online"></div>
+        </div>
+        <div class="member-info">
+          <div class="member-name">ECHO_19B3</div>
+          <div class="member-role">🔍 investigator</div>
+        </div>
+      </div>
+
+      <div class="member-item">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#1a2a0d,#121f0a);border-color:#88cc44;color:#88cc44;">
+          MI
+          <div class="status-dot status-away"></div>
+        </div>
+        <div class="member-info">
+          <div class="member-name">MIST_C74F</div>
+          <div class="member-role">📊 analyst</div>
+        </div>
+      </div>
+
+      <div class="member-category">Offline — 284</div>
+
+      <div class="member-item" style="opacity:0.5;">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#1a1a1a,#111);border-color:#444;color:#666;">
+          FL
+          <div class="status-dot status-offline"></div>
+        </div>
+        <div class="member-info">
+          <div class="member-name">FLICKER_0A2E</div>
+          <div class="member-role">🔒 encrypted</div>
+        </div>
+      </div>
+
+      <div class="member-item" style="opacity:0.5;">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#1a1a1a,#111);border-color:#444;color:#666;">
+          NO
+          <div class="status-dot status-offline"></div>
+        </div>
+        <div class="member-info">
+          <div class="member-name">NOIR_55F8</div>
+          <div class="member-role">📰 journalist</div>
+        </div>
+      </div>
+
+      <div class="member-item" style="opacity:0.5;">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#1a1a1a,#111);border-color:#444;color:#666;">
+          FO
+          <div class="status-dot status-offline"></div>
+        </div>
+        <div class="member-info">
+          <div class="member-name">FOG_88A1</div>
+          <div class="member-role">⚖ legal</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ───
+const communityData = {
+  delhi: {
+    name: 'Delhi NCR',
+    desc: '# SECURE · 312 MEMBERS · E2E',
+    channels: [
+      { cat: 'Information', items: [
+        { icon:'#', name:'general-leaks', badge:4 },
+        { icon:'📁', name:'evidence-vault' },
+        { icon:'✓', name:'verified-reports' },
+        { icon:'⚡', name:'breaking-news', badge:1 },
+      ]},
+      { cat: 'Discussion', items: [
+        { icon:'🧠', name:'strategy-room' },
+        { icon:'⚖', name:'legal-advice' },
+        { icon:'🤝', name:'mutual-support' },
+      ]},
+      { cat: 'Secure Drops', items: [
+        { icon:'🔒', name:'secure-drop-alpha', lock:true },
+        { icon:'🔒', name:'secure-drop-beta', lock:true },
+      ]},
+    ]
+  },
+  ghaziabad: {
+    name: 'Ghaziabad',
+    desc: '# SECURE · 87 MEMBERS · E2E',
+    channels: [
+      { cat: 'Information', items: [
+        { icon:'#', name:'general-leaks', badge:2 },
+        { icon:'📁', name:'evidence-vault' },
+        { icon:'🏗', name:'infra-corruption' },
+      ]},
+      { cat: 'Discussion', items: [
+        { icon:'🧠', name:'local-intel' },
+        { icon:'⚖', name:'legal-help' },
+      ]},
+      { cat: 'Secure Drops', items: [
+        { icon:'🔒', name:'drop-zone', lock:true },
+      ]},
+    ]
+  },
+  paris: {
+    name: 'Paris',
+    desc: '# SECURE · 198 MEMBERS · E2E',
+    channels: [
+      { cat: 'Information', items: [
+        { icon:'#', name:'general-leaks' },
+        { icon:'🏛', name:'government-watch', badge:3 },
+        { icon:'🏦', name:'financial-fraud' },
+      ]},
+      { cat: 'Discussion', items: [
+        { icon:'🧠', name:'media-strategy' },
+        { icon:'⚖', name:'droit-legal' },
+        { icon:'🤝', name:'solidarity' },
+      ]},
+      { cat: 'Secure Drops', items: [
+        { icon:'🔒', name:'drop-securise', lock:true },
+      ]},
+    ]
+  },
+  mumbai: {
+    name: 'Mumbai',
+    desc: '# SECURE · 241 MEMBERS · E2E',
+    channels: [
+      { cat: 'Information', items: [
+        { icon:'#', name:'general-leaks', badge:2 },
+        { icon:'🏦', name:'financial-irregularity' },
+        { icon:'🏗', name:'real-estate-fraud' },
+      ]},
+      { cat: 'Discussion', items: [
+        { icon:'🧠', name:'investigative-desk' },
+        { icon:'⚖', name:'legal-support' },
+      ]},
+      { cat: 'Secure Drops', items: [
+        { icon:'🔒', name:'drop-alpha', lock:true },
+      ]},
+    ]
+  },
+};
+// fallback for communities without data
+const fallback = (name, members) => ({
+  name,
+  desc: `# SECURE · ${members} MEMBERS · E2E`,
+  channels: [
+    { cat: 'Information', items: [
+      { icon:'#', name:'general-leaks' },
+      { icon:'📁', name:'evidence-vault' },
+    ]},
+    { cat: 'Discussion', items: [
+      { icon:'🧠', name:'strategy-room' },
+      { icon:'⚖', name:'legal-advice' },
+    ]},
+    { cat: 'Secure Drops', items: [
+      { icon:'🔒', name:'secure-drop', lock:true },
+    ]},
+  ]
+});
+
+const allCommunities = {
+  ...communityData,
+  kolkata: fallback('Kolkata', 145),
+  bangalore: fallback('Bengaluru', 203),
+  london: fallback('London', 267),
+  berlin: fallback('Berlin', 189),
+  nyc: fallback('New York', 314),
+  tokyo: fallback('Tokyo', 122),
+};
+
+// ─── SWITCH COMMUNITY ───
+function switchCommunity(key, el) {
+  document.querySelectorAll('.community-icon').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  const data = allCommunities[key] || fallback(key, 100);
+  document.getElementById('communityTitle').textContent = data.name;
+  document.getElementById('communityDesc').textContent = data.desc;
+  buildChannels(data.channels);
+  showToast(`Connected to ${data.name} node`);
+}
+
+function buildChannels(channels) {
+  const el = document.getElementById('channelList');
+  let html = '';
+  channels.forEach(cat => {
+    html += `<div class="channel-category">${cat.cat}</div>`;
+    cat.items.forEach((ch, i) => {
+      const isFirst = i === 0 && cat === channels[0];
+      const badgeHtml = ch.badge ? `<span class="ch-badge">${ch.badge}</span>` : '';
+      const lockHtml = ch.lock ? `<span class="ch-lock">⬡</span>` : '';
+      html += `<div class="channel-item${isFirst ? ' active' : ''}" onclick="switchChannel(this, '${ch.name}', '${ch.icon} ${ch.name}')">
+        <span class="ch-icon">${ch.icon}</span> ${ch.name}
+        ${badgeHtml}${lockHtml}
+      </div>`;
+    });
+  });
+  el.innerHTML = html;
+}
+
+// ─── SWITCH CHANNEL ───
+function switchChannel(el, key, label) {
+  document.querySelectorAll('.channel-item').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('chatChannelName').textContent = label;
+  document.getElementById('chatInput').placeholder = `Send an encrypted message to ${label}...`;
+}
+
+// ─── OWNER PANEL ───
+function toggleOwnerPanel() {
+  const p = document.getElementById('ownerPanel');
+  p.classList.toggle('visible');
+}
+
+// ─── SEND MESSAGE ───
+const colors = ['#00ff88','#9966ff','#00d4ff','#ffaa00','#ff6688','#44aaff'];
+const anons = ['ECHO_19B3','MIST_C74F','FLICKER_0A2E','UMBRA_A9F4','SHADE_2D77'];
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  const container = document.getElementById('chatMessages');
+  const color = '#ffaa00';
+  const group = document.createElement('div');
+  group.className = 'msg-group';
+  group.innerHTML = `
+    <div class="msg-row">
+      <div class="msg-avatar" style="background:linear-gradient(135deg,#2a1a0d,#1f1208);border-color:${color};color:${color};">GH</div>
+      <div style="flex:1;min-width:0;">
+        <div class="msg-meta">
+          <span class="msg-author" style="color:${color};">GHOST_7A2F</span>
+          <span class="msg-tag tag-source">SOURCE</span>
+          <span class="msg-time">Just now</span>
+        </div>
+        <div class="msg-body">${escapeHtml(text)}</div>
+      </div>
+    </div>`;
+  container.appendChild(group);
+  container.scrollTop = container.scrollHeight;
+
+  // Simulate a reply
+  setTimeout(() => {
+    const replyColor = colors[Math.floor(Math.random() * colors.length)];
+    const replyAnon = anons[Math.floor(Math.random() * anons.length)];
+    const initials = replyAnon.slice(0,2);
+    const replies = [
+      'Copy that. Sending to verification queue.',
+      'Can you drop that in the evidence vault? Need more eyes on it.',
+      'Important lead. Cross-referencing with existing data.',
+      'This needs to go to the legal team. Can someone tag them?',
+      'Confirmed from another source. We have corroboration.',
+      'Stay safe. Do not share location or identifying details.',
+    ];
+    const reply = replies[Math.floor(Math.random() * replies.length)];
+    const replyGroup = document.createElement('div');
+    replyGroup.className = 'msg-group';
+    replyGroup.innerHTML = `
+      <div class="msg-row">
+        <div class="msg-avatar" style="background:linear-gradient(135deg,#111,#1a1a1a);border-color:${replyColor};color:${replyColor};">${initials}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="msg-meta">
+            <span class="msg-author" style="color:${replyColor};">${replyAnon}</span>
+            <span class="msg-time">Just now</span>
+          </div>
+          <div class="msg-body">${reply}</div>
+        </div>
+      </div>`;
+    container.appendChild(replyGroup);
+    container.scrollTop = container.scrollHeight;
+  }, 1500 + Math.random() * 1000);
+}
+
+function handleInput(e) {
+  if (e.key === 'Enter') sendMessage();
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─── TOAST ───
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// Auto-scroll to bottom
+document.getElementById('chatMessages').scrollTop = 99999;
+</script>
+</body>
+</html>
